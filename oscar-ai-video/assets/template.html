@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-sc/900.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-sc/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/press-start-2p/400.css">
+<script src="timeline.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#13151F}
+body{font-family:'Noto Sans SC',sans-serif;color:#F4F6FF}
+#stage{position:relative;width:540px;height:960px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#1F2335 0%,#13151F 70%)}
+#grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,255,107,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(124,255,107,.05) 1px,transparent 1px);background-size:24px 24px}
+#floor{position:absolute;left:0;right:0;top:770px;height:6px;background:repeating-linear-gradient(90deg,#2B3048 0 12px,#232739 12px 24px)}
+.px{font-family:'Press Start 2P',monospace}
+.scene{position:absolute;inset:0;opacity:0}
+.a{position:absolute;opacity:0}
+.h{font-weight:900;text-align:center;left:0;right:0;line-height:1.3}
+.g{color:#7CFF6B}
+.c{color:#5CE1FF}
+.pbox{background:#1C2030;border:3px solid #F4F6FF;box-shadow:0 0 0 3px #13151F,6px 6px 0 3px #000;image-rendering:pixelated}
+.pbox.g2{border-color:#7CFF6B}
+.banner{left:0;right:0;top:112px;text-align:center;font-size:20px;color:#13151F}
+.banner span{background:#7CFF6B;padding:8px 14px;box-shadow:4px 4px 0 #000;display:inline-block}
+.char{position:absolute;opacity:0}
+.char img{position:absolute;inset:0;width:100%;height:100%}
+#hud{position:absolute;left:24px;right:24px;top:40px;display:flex;align-items:center;gap:10px}
+#hud .name{font-size:10px;color:#5CE1FF}
+#hud .bar{flex:1;display:flex;gap:4px}
+#hud .bar i{flex:1;height:12px;background:#2B3048;border:2px solid #3A4060;display:block}
+#hud .bar i.on{background:#7CFF6B;border-color:#7CFF6B;box-shadow:0 0 8px rgba(124,255,107,.6)}
+#hud .lv{font-size:10px;color:#F4F6FF;width:64px;text-align:right}
+#sub{position:absolute;left:24px;right:24px;top:812px;text-align:center;font-weight:900;font-size:26px;line-height:1.35;color:#fff}
+#sub .k{color:#7CFF6B}
+.xp{font-size:16px;color:#FFE14D;text-shadow:3px 3px 0 #000}
+.win{background:#0E1018;border:3px solid #F4F6FF;box-shadow:6px 6px 0 #000;overflow:hidden}
+.bar3{display:flex;gap:6px;padding:8px 10px;background:#262A3C;align-items:center}
+.bar3 i{width:10px;height:10px;display:block}
+.toggle{display:flex;margin:0 auto;border:2px solid #5A6080;padding:3px;gap:3px}
+.toggle span{font-weight:900;font-size:15px;padding:4px 16px;color:#8A90B0}
+.slot{width:128px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.slot .ic{font-size:44px}
+.slot .en{font-size:9px;color:#5CE1FF}
+.slot .zh{font-weight:900;font-size:17px}
+.term{font-family:monospace;font-size:14px;line-height:2;padding:12px 16px;color:#C8CCE0}
+.btn{font-weight:900;font-size:18px;color:#13151F;background:#7CFF6B;padding:8px 22px;box-shadow:4px 4px 0 #000}
+.chk{font-weight:900;font-size:18px;display:flex;align-items:center;gap:10px}
+.chk b{width:24px;height:24px;border:3px solid #F4F6FF;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#13151F}
+.chk.done b{background:#7CFF6B;border-color:#7CFF6B}
+.strike{position:absolute;left:-6px;right:-6px;top:52%;height:6px;background:#FF4D6D;transform-origin:left}
+</style></head>
+<body><div id="stage"><div id="grid"></div><div id="floor"></div>
+<div id="hud"><span class="name px">OSCAR</span><div class="bar"><i></i><i></i><i></i><i></i></div><span class="lv px" id="lvtxt">LV 0/4</span></div>
+
+<!-- HOOK -->
+<div class="scene" data-scene="hook">
+  <div class="a h" data-in="S" data-anim="pop" style="top:130px;font-size:40px">剪一条视频要</div>
+  <div class="a" data-in="S+0.3" data-anim="pop" style="left:0;right:0;top:196px;text-align:center"><span class="px" style="position:relative;display:inline-block;font-size:44px;color:#FF4D6D" id="timer">2:00:00<div class="strike a" data-in="L2" data-anim="growX" style="opacity:0"></div></span></div>
+  <div class="a h" data-in="L2+0.2" data-anim="pop" style="top:290px;font-size:46px">现在 <span class="g">动动嘴</span> 🎙</div>
+  <div class="char" data-pose="confused" data-pose2="L2:wave" style="left:135px;top:420px;width:270px"></div>
+</div>
+
+<!-- HI -->
+<div class="scene" data-scene="hi">
+  <div class="a px" data-in="S" data-anim="slide" style="left:0;right:0;top:120px;text-align:center;font-size:14px;color:#5CE1FF">PLAYER 1</div>
+  <div class="a h" data-in="S" data-anim="pop" style="top:150px;font-size:52px">我是 <span class="g">Oscar</span></div>
+  <div class="a pbox" data-in="L2" data-anim="fadeUp" style="left:60px;right:60px;top:250px;padding:14px;text-align:center;font-weight:900;font-size:22px">把 <span class="c">Claude</span> 变成你的<span class="g">剪辑师</span></div>
+  <div class="char" data-pose="wave" style="left:120px;top:400px;width:300px"></div>
+</div>
+
+<!-- LV1 -->
+<div class="scene" data-scene="lv1">
+  <div class="a banner px" data-in="S" data-anim="pop"><span>LEVEL 1</span></div>
+  <div class="a h" data-in="S+0.15" data-anim="fadeUp" style="top:172px;font-size:36px">打开 <span class="g">Claude 桌面版</span></div>
+  <div class="a win" data-in="S+0.5" data-anim="pop" style="left:50px;top:260px;width:440px;height:230px">
+    <div class="bar3"><i style="background:#FF4D6D"></i><i style="background:#FFE14D"></i><i style="background:#7CFF6B"></i></div>
+    <div style="padding:22px 0 0"><div class="toggle"><span id="chatT" style="background:#3A4060;color:#fff">Chat</span><span id="codeT">Code</span></div></div>
+    <div class="term" id="lv1term" style="text-align:center;margin-top:20px;opacity:0"><span class="g">❯</span> 剪辑模式已就绪 _</div>
+  </div>
+  <div class="a xp px" data-in="L2+0.45" data-anim="xp" style="left:320px;top:560px">+100 XP</div>
+  <div class="char" data-pose="point" style="left:0px;top:520px;width:240px"></div>
+</div>
+
+<!-- LV2 -->
+<div class="scene" data-scene="lv2">
+  <div class="a banner px" data-in="S" data-anim="pop"><span>LEVEL 2</span></div>
+  <div class="a h" data-in="S+0.15" data-anim="fadeUp" style="top:172px;font-size:36px">建一个<span class="g">项目文件夹</span></div>
+  <div class="a px" data-in="S+0.6" data-anim="fadeUp" style="left:0;right:0;top:248px;text-align:center;font-size:11px;color:#8A90B0">INVENTORY · my-video/</div>
+  <div class="a pbox slot" data-in="L2" data-anim="pop" style="left:36px;top:280px"><div class="ic">🎬</div><div class="en px">FOOTAGE</div><div class="zh">素材</div></div>
+  <div class="a pbox slot" data-in="L2+0.55" data-anim="pop" style="left:206px;top:280px"><div class="ic">🎨</div><div class="en px">STYLE</div><div class="zh">风格样本</div></div>
+  <div class="a pbox slot" data-in="L2+1.2" data-anim="pop" style="left:376px;top:280px"><div class="ic">📦</div><div class="en px">OUTPUT</div><div class="zh">输出</div></div>
+  <div class="a xp px" data-in="L3+0.6" data-anim="xp" style="left:60px;top:470px">+100 XP</div>
+  <div class="char" data-pose="five" data-pose2="L3:idle" style="left:290px;top:520px;width:240px"></div>
+</div>
+
+<!-- LV3 -->
+<div class="scene" data-scene="lv3">
+  <div class="a banner px" data-in="S" data-anim="pop"><span>LEVEL 3</span></div>
+  <div class="a h" data-in="S+0.15" data-anim="fadeUp" style="top:172px;font-size:36px">让它<span class="g">自己装工具</span></div>
+  <div class="a win" data-in="S+0.5" data-anim="pop" style="left:40px;top:250px;width:460px;height:200px">
+    <div class="bar3"><i style="background:#FF4D6D"></i><i style="background:#FFE14D"></i><i style="background:#7CFF6B"></i><span class="px" style="font-size:8px;color:#8A90B0;margin-left:8px">TERMINAL</span></div>
+    <div class="term">
+      <div class="a" data-in="L2" data-anim="fadeUp" style="position:relative"><span class="g">$</span> install <span class="c">ffmpeg</span> <span style="color:#8A90B0">// 剪辑</span> <span class="g" data-ok="L2+0.9">✓</span></div>
+      <div class="a" data-in="L2+1.2" data-anim="fadeUp" style="position:relative"><span class="g">$</span> install <span class="c">whisper</span> <span style="color:#8A90B0">// 字幕</span> <span class="g" data-ok="L2+1.8">✓</span></div>
+      <div class="a" data-in="L3-0.2" data-anim="fadeUp" style="position:relative;color:#FFE14D">? 允许安装吗 (需要电脑密码)</div>
+    </div>
+  </div>
+  <div class="a btn" data-in="L3" data-anim="pop" data-press="L3+0.5" style="left:300px;top:470px">✔ 同意</div>
+  <div class="a xp px" data-in="L3+0.45" data-anim="xp" style="left:300px;top:530px">+100 XP</div>
+  <div class="char" data-pose="cool" style="left:10px;top:520px;width:250px"></div>
+</div>
+
+<!-- LV4 -->
+<div class="scene" data-scene="lv4">
+  <div class="a banner px" data-in="S" data-anim="pop"><span>LEVEL 4</span></div>
+  <div class="a h" data-in="S+0.15" data-anim="fadeUp" style="top:172px;font-size:36px">像对<span class="g">剪辑师</span>下指令</div>
+  <div class="a pbox" data-in="S+0.8" data-anim="fadeUp" style="left:50px;right:50px;top:254px;padding:18px 22px">
+    <div class="px" style="font-size:9px;color:#5CE1FF;margin-bottom:14px">YOU ▸ CLAUDE</div>
+    <div class="chk" data-done="L2+0.6" style="margin-bottom:12px"><b>✓</b>剪掉停顿和口误</div>
+    <div class="chk" data-done="L3+0.4" style="margin-bottom:12px"><b>✓</b>加上字幕</div>
+    <div class="chk" data-done="L3+0.6"><b>✓</b>导出 9:16 竖屏</div>
+  </div>
+  <div class="a xp px" data-in="L3+0.8" data-anim="xp" style="left:330px;top:470px">+100 XP</div>
+  <div class="char" data-pose="point" data-pose2="L3:thumbs" style="left:10px;top:520px;width:250px"></div>
+</div>
+
+<!-- TIP -->
+<div class="scene" data-scene="tip">
+  <div class="a banner px" data-in="S" data-anim="pop"><span style="background:#FFE14D"><b style="font-family:Noto Sans SC">★</b> BONUS</span></div>
+  <div class="a h" data-in="S+0.15" data-anim="fadeUp" style="top:172px;font-size:40px">隐藏技巧</div>
+  <div class="a h" data-in="L2" data-anim="fadeUp" style="top:240px;font-size:28px">先剪 <span class="g">10 秒样片</span></div>
+  <div class="a" data-in="L2+0.2" data-anim="fadeUp" style="left:50px;right:50px;top:300px">
+    <div style="display:flex;height:40px;border:3px solid #F4F6FF;box-shadow:5px 5px 0 #000">
+      <div id="sample" style="width:18%;background:#7CFF6B"></div>
+      <div id="full" style="flex:1;background:repeating-linear-gradient(90deg,#2B3048 0 16px,#232739 16px 32px);position:relative"><div id="fullfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:#5CE1FF"></div></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:8px" class="px"><span style="font-size:9px;color:#7CFF6B">SAMPLE</span><span style="font-size:9px;color:#5CE1FF">FULL VIDEO</span></div>
+  </div>
+  <div class="a h" data-in="L3+0.8" data-anim="pop" style="top:400px;font-size:24px">⏱ 省时间 · 🪙 <span class="g">省额度</span></div>
+  <div class="char" data-pose="think" style="left:270px;top:500px;width:250px"></div>
+</div>
+
+<!-- CTA -->
+<div class="scene" data-scene="cta">
+  <div class="a banner px" data-in="S" data-anim="pop"><span style="background:#5CE1FF">GAME CLEAR!</span></div>
+  <div class="a h" data-in="S+0.2" data-anim="fadeUp" style="top:176px;font-size:34px">想要<span class="g">完整指令模板</span>？</div>
+  <div class="a" data-in="L2" data-anim="pop" data-pulse="1" style="left:0;right:0;top:262px;text-align:center"><span class="btn px" style="font-size:22px;display:inline-block;padding:14px 26px">+ FOLLOW</span></div>
+  <div class="a h" data-in="L2+0.4" data-anim="fadeUp" style="top:340px;font-size:22px;color:#C8CCE0">关注 Oscar · 下期直接送</div>
+  <div class="char" data-pose="winkthumb" style="left:120px;top:420px;width:300px"></div>
+</div>
+
+<div id="sub"></div>
+</div>
+<script>
+const TL = window.TL;
+const KW = ['两个小时','动动嘴','Oscar','剪辑师','Claude 桌面版','Code','项目文件夹','三格','自己装工具','ffmpeg','点同意','下指令','停顿和口误','导出竖屏','隐藏技巧','十秒样片','省额度','完整指令模板','下期直接送'];
+const scenes = {}; const order=[];
+TL.lines.forEach(l=>{ if(!scenes[l.scene]){scenes[l.scene]={lines:[]};order.push(l.scene);} scenes[l.scene].lines.push(l); });
+order.forEach((id,i)=>{
+  const s=scenes[id]; s.start = i===0?0:s.lines[0].start-0.12;
+  s.end = i<order.length-1 ? scenes[order[i+1]].lines[0].start-0.12 : TL.total+1;
+});
+function parseT(expr, sc){
+  const m = expr.match(/^(S|E|L(\d+))([+-][\d.]+)?$/);
+  let base = m[1]==='S'?sc.start : m[1]==='E'?sc.end : sc.lines[+m[2]-1].start;
+  return base + (m[3]?parseFloat(m[3]):0);
+}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const easeOut=x=>1-Math.pow(1-x,3);
+const easeBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2);};
+const step=(x,n)=>Math.floor(x*n)/n; // pixel-y stepped motion
+
+const els=[];
+document.querySelectorAll('.scene').forEach(sEl=>{
+  const sc=scenes[sEl.dataset.scene]; sc.el=sEl;
+  sEl.querySelectorAll('.a').forEach(el=>{
+    const d=el.dataset; const o={el,sc,anim:d.anim||'fadeUp',tin:parseT(d.in,sc)};
+    if(d.pulse) o.pulse=1;
+    if(d.press) o.tpress=parseT(d.press,sc);
+    els.push(o);
+  });
+  sEl.querySelectorAll('[data-ok]').forEach(h=>els.push({ok:h,t:parseT(h.dataset.ok,sc)}));
+  sEl.querySelectorAll('[data-done]').forEach(h=>els.push({done:h,t:parseT(h.dataset.done,sc)}));
+  const c=sEl.querySelector('.char'); if(c){
+    const w=parseFloat(c.style.width); c.style.height=(w*838/764)+'px';
+    const poses=[c.dataset.pose]; let t2=null;
+    if(c.dataset.pose2){const [a,p]=c.dataset.pose2.split(':'); poses.push(p); t2=parseT(a,sc);}
+    c.innerHTML=poses.map(p=>`<img src="character/${p}.png"><img src="character/${p}_talk.png">`).join('');
+    sc.char=c; sc.t2=t2;
+  }
+});
+// level boundaries for HUD
+const lvEnd={lv1:scenes.lv1.lines[1].start+0.45, lv2:scenes.lv2.lines[2].start+0.6, lv3:scenes.lv3.lines[2].start+0.45, lv4:scenes.lv4.lines[2].start+0.8};
+
+function render(t){
+  const frame=Math.round(t*TL.fps);
+  for(const id of order){ const sc=scenes[id]; const on=t>=sc.start && t<sc.end; sc.el.style.opacity=on?1:0; sc.on=on; }
+  for(const o of els){
+    if(o.ok){ o.ok.style.opacity=t>=o.t?1:0; continue; }
+    if(o.done){ o.done.classList.toggle('done',t>=o.t); o.done.style.opacity=t>=o.t?1:0.45; continue; }
+    if(!o.sc.on) continue;
+    const el=o.el; let op=0, tr='';
+    const p=t-o.tin;
+    if(p>=0){
+      const x=clamp(p/0.35);
+      op=1;
+      if(o.anim==='pop'){ tr=`scale(${0.4+0.6*easeBack(step(x,6))})`; }
+      else if(o.anim==='fadeUp'){ tr=`translateY(${(1-step(easeOut(x),5))*20}px)`; op=step(clamp(p/0.2),4); }
+      else if(o.anim==='slide'){ tr=`translateX(${(1-step(easeOut(x),5))*-60}px)`; }
+      else if(o.anim==='growX'){ el.style.transformOrigin='left'; tr=`scaleX(${easeOut(clamp(p/0.25))})`; }
+      else if(o.anim==='xp'){ const k=clamp(p/1.0); tr=`translateY(${-50*easeOut(k)}px)`; op=k<0.7?1:1-(k-0.7)/0.3; }
+    }
+    if(o.pulse && p>0.4){ tr+=` scale(${1+0.06*(Math.floor((p*4))%2)})`; }
+    if(o.tpress!==undefined && t>=o.tpress){ const k=clamp((t-o.tpress)/0.2); tr+=` translate(${3*Math.sin(k*Math.PI)}px,${3*Math.sin(k*Math.PI)}px)`; }
+    el.style.opacity=op; el.style.transform=tr;
+  }
+  // LV1 toggle
+  const l1=scenes.lv1.lines[1].start+0.2, on1=t>=l1;
+  const cT=document.getElementById('codeT'), hT=document.getElementById('chatT');
+  cT.style.background=on1?'#7CFF6B':'transparent'; cT.style.color=on1?'#13151F':'#8A90B0';
+  hT.style.background=on1?'transparent':'#3A4060'; hT.style.color=on1?'#8A90B0':'#fff';
+  document.getElementById('lv1term').style.opacity=t>=l1+0.4?1:0;
+  // timer counts
+  const tm=document.getElementById('timer').firstChild; const sec=7200-Math.floor(clamp(t/2.2)*0)+0; tm.nodeValue='2:00:00';
+  // tip bars
+  const tp=scenes.tip; const s0=tp.lines[1].start+0.3;
+  document.getElementById('fullfill').style.width=(clamp((t-(tp.lines[2].start+0.2))/1.4)*100)+'%';
+  document.getElementById('sample').style.opacity=t>=s0?(0.6+0.4*(Math.floor(t*4)%2)):0.3;
+  // HUD
+  let n=0; for(const k of ['lv1','lv2','lv3','lv4']) if(t>=lvEnd[k]) n++;
+  document.querySelectorAll('#hud .bar i').forEach((b,i)=>b.classList.toggle('on',i<n));
+  document.getElementById('lvtxt').textContent=`LV ${n}/4`;
+  // characters
+  for(const id of order){ const sc=scenes[id]; if(!sc.char||!sc.on) continue;
+    const c=sc.char, p=t-sc.start;
+    const x=clamp(p/0.4); const s=0.6+0.4*easeBack(step(x,6));
+    const bob=Math.round(Math.sin(t*5)*2)*2;
+    c.style.opacity=1; c.style.transformOrigin='50% 100%';
+    c.style.transform=`translateY(${bob+(1-x)*30}px) scale(${s})`;
+    const talk=TL.mouth[frame]||0; const second=sc.t2!==null&&t>=sc.t2?1:0;
+    const imgs=c.children; for(let i=0;i<imgs.length;i++){ const pi=i>>1, ti=i&1; imgs[i].style.opacity=(pi===second && ti===talk)?1:0; }
+  }
+  // subtitles
+  const cur=TL.lines.find(l=>t>=l.start-0.05&&t<l.start+l.dur+0.12);
+  const sub=document.getElementById('sub');
+  if(cur){ let h=cur.text.replace(/[，。？]/g,' ').trim(); for(const k of KW){ if(h.includes(k)){ h=h.replace(k,`<span class="k">${k}</span>`); break;} } sub.innerHTML=h; sub.style.opacity=1; }
+  else sub.style.opacity=0;
+}
+window.render=render; window.READY=false;
+(async()=>{ await new Promise(r=>setTimeout(r,300)); for(let tt=0;tt<40;tt+=2) render(tt); await document.fonts.ready;
+  await Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r;})));
+  await new Promise(r=>setTimeout(r,300)); render(0); window.READY=true; })();
+</script>
+</body></html>

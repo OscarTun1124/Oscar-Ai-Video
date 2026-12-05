@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head>
+<body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const W = 900, H = 1000;
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+
+const C = {
+  skin:0xF4C7A1, skinD:0xE3AE86, hair:0x2E211A, hairL:0x46332A,
+  hood:0x2F6BFF, hoodD:0x2457D6, string:0xFFFFFF, pants:0x2B2F3A, shoe:0xF5F5F5, sole:0xD04A2A,
+  eye:0x1A1A1A, white:0xFFFFFF, mouth:0x8A2B2B, tongue:0xE2676A, brow:0x2E211A, blush:0xF29C8F,
+  glass:0x111111, glassHi:0x5A5A5A, logo:0xFFD23F
+};
+const geo = new THREE.BoxGeometry(1,1,1);
+const matCache = {};
+function mat(hex){
+  if(!matCache[hex]) matCache[hex] = new THREE.MeshLambertMaterial({color:hex});
+  return matCache[hex];
+}
+function jitter(hex, amt=0.06, seed=0){
+  const c = new THREE.Color(hex);
+  const r = Math.sin(seed*12.9898)*43758.5453; const f = (r - Math.floor(r) - 0.5)*amt;
+  c.offsetHSL(0,0,f);
+  return c.getHex();
+}
+// add voxel cubes filling [x0,x1)x[y0,y1)x[z0,z1)
+function fill(parent, x0,x1,y0,y1,z0,z1, color, jit=0.05){
+  for(let x=x0;x<x1;x++)for(let y=y0;y<y1;y++)for(let z=z0;z<z1;z++){
+    // hollow: only shell
+    if(x>x0&&x<x1-1&&y>y0&&y<y1-1&&z>z0&&z<z1-1) continue;
+    const m = new THREE.Mesh(geo, mat(jitter(color,jit,x*31+y*17+z*7)));
+    m.position.set(x+0.5,y+0.5,z+0.5); parent.add(m);
+  }
+}
+function vox(parent,x,y,z,color,sx=1,sy=1,sz=1){
+  const m = new THREE.Mesh(geo, mat(color));
+  m.scale.set(sx,sy,sz); m.position.set(x+sx/2,y+sy/2,z+sz/2); parent.add(m); return m;
+}
+
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9a8f80, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(6,14,12); scene.add(key);
+const rim = new THREE.DirectionalLight(0xffffff, 0.6); rim.position.set(-10,6,-6); scene.add(rim);
+
+const cam = new THREE.PerspectiveCamera(24, W/H, 1, 500);
+cam.position.set(14, 22, 62); cam.lookAt(0, 11.5, 0);
+
+let root;
+function build(p){
+  if(root) scene.remove(root);
+  root = new THREE.Group(); scene.add(root);
+  const body = new THREE.Group(); root.add(body);
+  // legs
+  fill(body,-3,0,1,4,-1.5,1.5,C.pants); fill(body,0,3,1,4,-1.5,1.5,C.pants);
+  // shoes
+  fill(body,-3,0,0,1,-1.5,2,C.shoe,0.02); fill(body,0,3,0,1,-1.5,2,C.shoe,0.02);
+  vox(body,-3,0,-1.5,C.sole,3,0.25,3.5); vox(body,0,0,-1.5,C.sole,3,0.25,3.5);
+  // torso (hoodie)
+  fill(body,-3.5,3.5,4,10,-2,2,C.hood);
+  vox(body,-3.5,4,-2,C.hoodD,7,1,4.02); // waistband
+  // pocket
+  vox(body,-2,4.6,1.95,C.hoodD,4,1.6,0.1);
+  // logo
+  vox(body,-0.6,7,1.98,C.logo,1.2,1.2,0.1);
+  // drawstrings
+  vox(body,-1.2,7.6,1.98,C.string,0.4,2.2,0.1); vox(body,0.8,7.6,1.98,C.string,0.4,2.2,0.1);
+  // hood behind neck
+  fill(body,-3,3,9,11,-3,-1,C.hoodD);
+
+  // head group (tilt)
+  const head = new THREE.Group(); head.position.set(0,10,0); body.add(head);
+  head.rotation.z = p.tilt||0; head.rotation.y = p.turn||0;
+  // face cube 8x8x8, y 0..8 rel
+  fill(head,-4,4,0,8,-4,4,C.skin,0.03);
+  // ears
+  vox(head,-4.6,3,-0.5,C.skinD,0.6,2,1.5); vox(head,4,3,-0.5,C.skinD,0.6,2,1.5);
+  // hair: top + back + sides + fringe
+  fill(head,-4.4,4.4,7,9,-4.4,4.4,C.hair,0.12);
+  fill(head,-4.4,4.4,2,7,-4.4,-2.4,C.hair,0.12);
+  fill(head,-4.4,-3.4,4,7,-2.4,3,C.hair,0.12); fill(head,3.4,4.4,4,7,-2.4,3,C.hair,0.12);
+  // fringe with quiff
+  for(let x=-4;x<4;x++){
+    const h = (x===-1||x===0)?2:(x%2===0?1.6:1.2);
+    vox(head,x,7-h+1.2,3.9,(x%2?C.hairL:C.hair),1,h,0.7);
+  }
+  vox(head,-1,9,0,C.hair,3,1,2); vox(head,0,10,0.5,C.hairL,2,0.8,1.5); // quiff tuft
+  // face features at z=4
+  const F = 4.01;
+  const eyeY = 3.4;
+  if(p.glasses){
+    vox(head,-3.6,eyeY-0.4,F,C.glass,3.2,1.9,0.35); vox(head,0.4,eyeY-0.4,F,C.glass,3.2,1.9,0.35);
+    vox(head,-0.4,eyeY+0.8,F,C.glass,0.8,0.5,0.3);
+    vox(head,-3.2,eyeY+0.6,F+0.3,C.glassHi,1,0.4,0.1); vox(head,0.8,eyeY+0.6,F+0.3,C.glassHi,1,0.4,0.1);
+    vox(head,-4.2,eyeY+0.6,-2,C.glass,0.3,0.5,6.3); vox(head,3.9,eyeY+0.6,-2,C.glass,0.3,0.5,6.3);
+  } else {
+    // eyes 2 tall
+    const eye=(x,closed)=>{
+      if(closed){ vox(head,x,eyeY+0.4,F,C.eye,1.6,0.45,0.1); }
+      else { vox(head,x,eyeY,F,C.eye,1.4,2,0.1); vox(head,x+0.2,eyeY+1.2,F+0.02,C.white,0.55,0.55,0.1); }
+    };
+    eye(-2.6, p.wink==='L'); eye(1.2, p.wink==='R');
+    // brows
+    const by = eyeY+2.5, ang = p.brow||0;
+    const b1 = vox(head,-2.9,by,F,C.brow,2,0.45,0.15); b1.rotation.z = -ang;
+    const b2 = vox(head,0.9,by,F,C.brow,2,0.45,0.15); b2.rotation.z = ang;
+    // blush
+    vox(head,-3.6,eyeY-1.1,F,C.blush,1.2,0.6,0.08); vox(head,2.4,eyeY-1.1,F,C.blush,1.2,0.6,0.08);
+  }
+  // mouth
+  const my = 1.3;
+  if(p.mouth==='open'){ vox(head,-1.2,my-0.3,F,C.mouth,2.4,1.5,0.1); vox(head,-0.8,my-0.3,F+0.02,C.tongue,1.6,0.6,0.1); vox(head,-1.2,my+0.9,F+0.02,C.white,2.4,0.3,0.1); }
+  else if(p.mouth==='O'){ vox(head,-0.6,my-0.4,F,C.mouth,1.2,1.4,0.1); }
+  else if(p.mouth==='grin'){ vox(head,-1.6,my,F,C.mouth,3.2,1,0.1); vox(head,-1.6,my+0.55,F+0.02,C.white,3.2,0.45,0.1); }
+  else if(p.mouth==='smirk'){ const s=vox(head,-1.4,my+0.2,F,C.mouth,2.6,0.45,0.1); s.rotation.z=0.18; }
+  else { // smile
+    vox(head,-1.3,my,F,C.mouth,2.6,0.5,0.1); vox(head,-1.8,my+0.4,F,C.mouth,0.6,0.5,0.1); vox(head,1.2,my+0.4,F,C.mouth,0.6,0.5,0.1);
+  }
+
+  // arms
+  function arm(side, a){
+    const sh = new THREE.Group(); sh.position.set(side*4.5, 9.2, 0); body.add(sh);
+    sh.rotation.order='ZXY';
+    sh.rotation.z = side*(a.sz||0.08); sh.rotation.x = a.sx||0; sh.rotation.y = side*(a.sy||0);
+    fill(sh,-1,1,-3.5,0.5,-1,1,C.hood,0.05);
+    const el = new THREE.Group(); el.position.set(0,-3.5,0); sh.add(el);
+    el.rotation.order='ZXY';
+    el.rotation.z = side*(a.ez||0); el.rotation.x = a.ex||0;
+    fill(el,-1,1,-2.5,0.2,-1,1,C.hood,0.05);
+    vox(el,-1.05,-2.6,-1.05,C.hoodD,2.1,0.5,2.1); // cuff
+    const hand = new THREE.Group(); hand.position.set(0,-2.6,0); el.add(hand);
+    hand.rotation.y = side*(a.hy||0);
+    fill(hand,-0.9,0.9,-1.8,0,-0.9,0.9,C.skin,0.03);
+    if(a.hand==='open'){ for(let i=0;i<4;i++) vox(hand,-0.9+i*0.47,-3,-0.3,C.skin,0.36,1.3,0.6); vox(hand,side*0.9-(side>0?0:0.45),-1.4,-0.3,C.skinD,0.45,1,0.6); }
+    if(a.hand==='point'){ vox(hand,-0.3,-3.4,-0.3,C.skin,0.6,1.7,0.6); }
+    if(a.hand==='thumb'){ vox(hand,-0.4,-3.1,0.1,C.skinD,0.8,1.4,0.8); }
+  }
+  arm(1, p.R||{}); arm(-1, p.L||{});
+  root.position.y = 0;
+  renderer.render(scene, cam);
+}
+
+const D = Math.PI/180;
+window.POSES = {
+  idle:   {mouth:'smile', R:{sz:0.12}, L:{sz:0.12}},
+  confused:{mouth:'O', brow:-0.3, tilt:0.08, R:{sz:150*D, ez:95*D, sx:-0.2}, L:{sz:150*D, ez:95*D, sx:-0.2}},
+  five:   {mouth:'grin', tilt:-0.06, R:{sz:160*D, sx:-0.25, hand:'open'}, L:{sz:0.12}},
+  wave:   {mouth:'open', tilt:0.08, R:{sz:135*D, ez:30*D, hand:'open'}, L:{sz:0.12}},
+  point:  {mouth:'grin', turn:0.15, R:{sz:115*D, sx:-0.2, hand:'point'}, L:{sz:0.12}},
+  cool:   {mouth:'smirk', glasses:true, tilt:-0.05, R:{sx:-45*D, ex:-100*D, sz:0.25, hand:'thumb'}, L:{sz:0.12}},
+  think:  {mouth:'smile', brow:0.15, tilt:0.1, wink:'', R:{sz:40*D, sx:-35*D, ez:115*D, ex:-30*D, hand:'point'}, L:{sz:0.12}},
+  thumbs: {mouth:'grin', R:{sx:-45*D, ex:-100*D, sz:0.25, hand:'thumb'}, L:{sx:-45*D, ex:-100*D, sz:0.25, hand:'thumb'}},
+  winkthumb:{mouth:'open', wink:'R', tilt:-0.08, R:{sx:-45*D, ex:-100*D, sz:0.25, hand:'thumb'}, L:{sz:0.12}},
+};
+window.renderPose = (name, mouth) => {
+  const p = Object.assign({}, window.POSES[name]);
+  if(mouth) p.mouth = mouth;
+  build(p);
+  return renderer.domElement.toDataURL('image/png');
+};
+window.READY = true;
+</script>
+</body></html>
